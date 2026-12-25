@@ -1,49 +1,31 @@
-name: Build S1S3 ROMs
+name: Build Sonic 1 in Sonic 3 ROM
 
 on:
   push:
-    branches:
-      - flamedriver
-      - Clone-Driver-v2
-
-    paths-ignore:
-      - '.editorconfig'
-      - '.gitattributes'
-      - '.gitignore'
-      - 'README.md'
-      - 'LICENSE'
-      - '_CD/**'
-      - 'Engine/_examples/**'
-      - 'Projects/**'
-      - 'Utilities/**'
+    branches: [ "*" ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
 
     steps:
-      - name: Checkout repository
+      - name: Hämta källkod
         uses: actions/checkout@v4
 
-      - name: Set branch variable
+      - name: Ge körrättigheter till byggverktyg
         run: |
-          BRANCH=${GITHUB_REF#refs/heads/}
-          echo "BRANCH_NAME=$BRANCH" >> $GITHUB_ENV
+          chmod +x *.sh
+          chmod -R +x Tools/
 
-      - name: Make scripts executable
-        run: chmod +x build.sh build_debug.sh
-
-      - name: Run build.sh
+      - name: Kompilera ROM
         run: ./build.sh
 
-      - name: Run build_debug.sh
-        run: ./build_debug.sh
-
-      - name: Upload ROMs
+      - name: Ladda upp färdig ROM
         uses: actions/upload-artifact@v4
         with:
-          name: ROMs-${{ env.BRANCH_NAME }}
+          name: Sonic-ROM-${{ github.ref_name }}
           path: |
-            S1S3.gen
-            S1S3.debug.gen
+            *.gen
+            *.bin
+          if-no-files-found: error
